@@ -75,12 +75,12 @@ async def test_a_cost_is_pending_until_a_second_carer_approves_it(gm):
     t = await _circle_with_two_carers(gm, "lg1")
     ankit, priya = gm.open("lg1-ankit", t), gm.open("lg1-priya", t)
 
-    cost = await ankit.care_cost_add("lab tests", 240000, "ankit")        # ₹2,400 in paise
+    cost = await ankit.care_cost_add("lab tests", 240000, f"lg1-ankit")        # ₹2,400 in paise
     assert cost["status"] == "pending"
 
     # nothing counts yet: ankit is not yet owed anything
     before = {b["member"]: b["net"] for b in (await ankit.care_ledger())["balances"]}
-    assert before.get("ankit", 0) == 0
+    assert before.get("lg1-ankit", 0) == 0
 
     # the payer cannot approve their own expense
     with pytest.raises(ValueError, match="own expense"):
@@ -89,13 +89,13 @@ async def test_a_cost_is_pending_until_a_second_carer_approves_it(gm):
     # a different carer can
     await priya.care_cost_approve(cost["id"])
     after = {b["member"]: b["net"] for b in (await ankit.care_ledger())["balances"]}
-    assert after["ankit"] == 120000 and after["priya"] == -120000         # split two ways, priya owes half
+    assert after["lg1-ankit"] == 120000 and after["lg1-priya"] == -120000         # split two ways, priya owes half
 
 
 async def test_approving_a_cost_twice_is_refused(gm):
     t = await _circle_with_two_carers(gm, "lg2")
     ankit, priya = gm.open("lg2-ankit", t), gm.open("lg2-priya", t)
-    cost = await ankit.care_cost_add("auto to clinic", 20000, "ankit")
+    cost = await ankit.care_cost_add("auto to clinic", 20000, f"lg2-ankit")
     await priya.care_cost_approve(cost["id"])
     with pytest.raises(ValueError, match="already approved"):
         await priya.care_cost_approve(cost["id"])
@@ -104,7 +104,7 @@ async def test_approving_a_cost_twice_is_refused(gm):
 async def test_a_settle_up_payment_is_confirmed_by_the_carer_who_was_paid(gm):
     t = await _circle_with_two_carers(gm, "lg3")
     ankit, priya = gm.open("lg3-ankit", t), gm.open("lg3-priya", t)
-    pay = await priya.care_payment_add("priya", "ankit", 50000)           # priya says she paid ankit ₹500
+    pay = await priya.care_payment_add(f"lg3-priya", f"lg3-ankit", 50000)           # priya says she paid ankit ₹500
     with pytest.raises(ValueError, match="who paid cannot confirm"):
         await priya.care_payment_approve(pay["id"])                       # the sender can't confirm their own
     await ankit.care_payment_approve(pay["id"])                           # the one who was paid confirms
@@ -123,4 +123,4 @@ async def test_a_read_only_key_cannot_record_a_cost(gm):
     await gm.grant("lg5-ro", t, ("read",))
     from graphmem.policy import PermissionDenied
     with pytest.raises(PermissionDenied):
-        await ops.invoke(gm, "lg5-ro", t, "care_cost_add", {"desc": "x", "amount": 1000, "paid_by": "ankit"})
+        await ops.invoke(gm, "lg5-ro", t, "care_cost_add", {"desc": "x", "amount": 1000, "paid_by": "lg5-ankit"})

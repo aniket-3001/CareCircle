@@ -46,11 +46,11 @@ async def schedule_all(m, person: str, times: dict | None = None) -> None:
 async def seed_costs(ravi, meena) -> None:
     """A little shared-costs history for the Costs section: two costs each approved by the *other* carer (so balances
     and a settle-up appear), and one still pending that Ravi raised — he cannot approve his own, which shows the gate."""
-    lab = await ravi.care_cost_add("Lab tests", 240000, "ravi")          # ₹2,400, split evenly between the carers
+    lab = await ravi.care_cost_add("Lab tests", 240000, ravi.agent)          # ₹2,400, split evenly between the carers
     await meena.care_cost_approve(lab["id"])
-    nurse = await meena.care_cost_add("Nurse visit", 300000, "meena")    # ₹3,000
+    nurse = await meena.care_cost_add("Nurse visit", 300000, meena.agent)    # ₹3,000
     await ravi.care_cost_approve(nurse["id"])
-    await ravi.care_cost_add("Auto to the clinic", 24000, "ravi")        # ₹240, left pending: waits for Meena to approve
+    await ravi.care_cost_add("Auto to the clinic", 24000, ravi.agent)        # ₹240, left pending: waits for Meena to approve
 
 
 async def start(gm, prefix: str = "demo") -> dict:
