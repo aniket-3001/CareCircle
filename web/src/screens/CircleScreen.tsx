@@ -6,6 +6,7 @@ import { Handover } from '../components/Handover';
 import { Consent } from '../components/Consent';
 import { Outcomes } from '../components/Outcomes';
 import { Appointments } from '../components/Appointments';
+import { Costs } from '../components/Costs';
 import { Async } from '../components/Async';
 import { FaceIcon } from '../components/Face';
 import { PageHead } from '../components/PageHead';
@@ -113,6 +114,7 @@ export function CircleScreen(): React.JSX.Element {
           </Async>
           <Followups />
           <Handover />
+          <Costs />
           <details className="more" data-testid="circle-more">
             <summary className="more__summary">{tr('More: appointments, other doses, the week in counts, and the person’s say')}</summary>
             <div className="stack">

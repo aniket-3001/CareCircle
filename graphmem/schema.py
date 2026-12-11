@@ -35,6 +35,7 @@ MIGRATIONS: list[tuple[int, str, list[tuple]]] = [
     (6, "a tablet contains its molecules: (:Product)-[:CONTAINS]->(:Drug)", [
         ("cypher", "MATCH (x:Dose)-[:VIA]->(pr:Product) MATCH (x)-[:OF]->(d:Drug) MERGE (pr)-[:CONTAINS]->(d)"),
     ]),
+    (7, "shared costs: the circle's ledger", [("index", "Expense", "id"), ("index", "Payment", "id")]),
 ]
 CURRENT = MIGRATIONS[-1][0]
 

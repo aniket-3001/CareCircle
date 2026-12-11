@@ -478,6 +478,14 @@ export interface Trend {
 }
 
 export interface Appointment { id: string; title: string; at: number; place: string; who: string; bring: string; by: string; status: 'upcoming' | 'done' | 'cancelled' }
+
+// Shared costs (the circle's ledger). Every amount is whole paise, so ₹2,400 is 240000 — no float ever touches money.
+export interface Balance { member: string; net: number }                     // net paise: positive = the circle owes them, negative = they owe
+export interface Transfer { frm: string; to: string; amount: number }        // one settle-up transfer, in paise
+export interface LedgerExpense { id: string; kind: 'expense'; desc: string; amount: number; paid_by: string; shares: Record<string, number>; status: string; by: string; created: number; approved_by: string | null; owed?: Record<string, number> }
+export interface LedgerPayment { id: string; kind: 'payment'; amount: number; frm: string; to: string; status: string; by: string; created: number; approved_by: string | null }
+export type LedgerItem = LedgerExpense | LedgerPayment;
+export interface Ledger { you: string; members: string[]; balances: Balance[]; settle: Transfer[]; pending: LedgerItem[]; history: LedgerItem[]; note: string }
 export interface CareProfile { conditions: { id: string; name: string; by: string }[]; allergies: { id: string; text: string; drug: string; by: string }[] }
 export interface AllergyCheck { hits: { allergy: string; drug: string; entry: string; why: string }[]; allergies: number; note: string }
 export interface Visit {

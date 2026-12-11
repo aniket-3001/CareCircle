@@ -1,6 +1,6 @@
 import type { ChainCheck, Dependence, EntryNotes, Digest, Review, ShareLink, ShareRow, ConsentView, PatientView, Outcomes, EntrySource, Candidate, StockRow, Counts, Followup, FollowupSuggestion, Handover, AllergyCheck, Appointment, CareProfile, Visit, DrugInfo, Reading, Trend, Recalls, SoleKnowers,
   Account, AuthConfig, CareGraph, ChatMessage, CheckResult, Divergence, FhirBundle, GiveRecord, GiveResult, Hubs, GInfluence, GCommunities, GPath, IntakeResult, Invite, Member, Reminder, People,
-  Profile, Receipt, RegimenEntry, Session, TimelineEvent, CircleInfo, TodayView,
+  Profile, Receipt, RegimenEntry, Session, TimelineEvent, CircleInfo, TodayView, Ledger,
 } from './types';
 
 export class ApiError extends Error {
@@ -57,6 +57,13 @@ export function apiFor(s: Session) {
     editProfileItem: (id: string, text: string) => op<{ id: string; resolved_to: string }>('care_profile_edit', { item_id: id, text }),
     cancelAppointment: (id: string) => op<{ id: string }>('care_appointment_cancel', { appointment_id: id }),
     visit: (id = '', now = Date.now()) => op<Visit>('care_since_visit', { person: p, appointment_id: id, now }),
+    // shared costs: a cost or settle-up payment is pending until a second carer approves it. amount is whole paise.
+    ledger: () => op<Ledger>('care_ledger'),
+    costAdd: (desc: string, amount: number, paid_by: string, shares?: Record<string, number>) => op<{ id: string; status: string }>('care_cost_add', { desc, amount, paid_by, ...(shares ? { shares } : {}) }),
+    costApprove: (id: string) => op<{ id: string; status: string; approved_by?: string }>('care_cost_approve', { cost_id: id }),
+    costReject: (id: string) => op<{ id: string; status: string }>('care_cost_reject', { cost_id: id }),
+    paymentAdd: (frm: string, to: string, amount: number) => op<{ id: string; status: string }>('care_payment_add', { frm, to, amount }),
+    paymentApprove: (id: string) => op<{ id: string; status: string }>('care_payment_approve', { payment_id: id }),
     profile: () => op<CareProfile>('care_profile', { person: p }),
     addCondition: (name: string) => op<{ id: string }>('care_condition_add', { person: p, name }),
     addAllergy: (text: string) => op<{ id: string; resolved_to: string }>('care_allergy_add', { person: p, text }),
