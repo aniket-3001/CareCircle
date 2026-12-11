@@ -179,3 +179,5 @@ async def build(ravi, meena, person: str, now: int) -> None:
     for drug, hhmm, _who in sched:
         by_drug.setdefault(drug, []).append(hhmm)
     await schedule_all(ravi, person, {d: sorted(v) for d, v in by_drug.items()})
+    from .demo import seed_costs                                                     # a little shared-costs history for the Costs section
+    await seed_costs(ravi, meena)

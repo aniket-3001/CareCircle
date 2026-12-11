@@ -15,7 +15,7 @@ BASELINE = [("metformin", "500 mg", "twice daily with food"), ("amlodipine", "5 
             ("atorvastatin", "20 mg", "at bedtime")]
 CARERS = ("ravi", "meena")
 ANON_DEMO = re.compile(r"demo-[0-9a-f]{8}")         # what start() names an anonymous demo circle
-SEED_VERSION = 5          # raise it when the shared demo story changes: the next start rebuilds the circle
+SEED_VERSION = 6          # raise it when the shared demo story changes: the next start rebuilds the circle
 
 
 def label_png(drug: str = "Clarithromycin 500 mg tablets", sig: str = "Take ONE tablet twice daily for 7 days") -> bytes:
@@ -43,6 +43,16 @@ async def schedule_all(m, person: str, times: dict | None = None) -> None:
             await m.care_schedule_set(r["id"], want)
 
 
+async def seed_costs(ravi, meena) -> None:
+    """A little shared-costs history for the Costs section: two costs each approved by the *other* carer (so balances
+    and a settle-up appear), and one still pending that Ravi raised — he cannot approve his own, which shows the gate."""
+    lab = await ravi.care_cost_add("Lab tests", 240000, "ravi")          # ₹2,400, split evenly between the carers
+    await meena.care_cost_approve(lab["id"])
+    nurse = await meena.care_cost_add("Nurse visit", 300000, "meena")    # ₹3,000
+    await ravi.care_cost_approve(nurse["id"])
+    await ravi.care_cost_add("Auto to the clinic", 24000, "ravi")        # ₹240, left pending: waits for Meena to approve
+
+
 async def start(gm, prefix: str = "demo") -> dict:
     """Fresh circle + two carer agents with keys, baseline regimen acknowledged by both carers."""
     circle = f"{prefix}-{uuid.uuid4().hex[:8]}"
@@ -59,6 +69,7 @@ async def start(gm, prefix: str = "demo") -> dict:
         await meena.care_ack(i)
     await meena.care_record(PERSON, "vitamin d", dose_text="1000 iu", freq_text="once daily")      # makes meena a known carer
     await schedule_all(ravi, PERSON)
+    await seed_costs(ravi, meena)
     return {"circle": circle, "person": PERSON, "agents": agents, "keys": keys}
 
 
