@@ -35,6 +35,8 @@ OPS = {
     "care_graph": "read", "care_timeline": "read", "care_history_digest": "read", "care_chain_verify": "read", "care_chain_events": "read", "care_chain_adopt": "write", "care_pharmacist_reviews": "read", "care_consent_set": "write", "care_consent": "read", "care_patient_view": "read", "care_outcomes": "read", "care_entry_source": "read", "care_drug_search": "read", "care_stock_set": "write", "care_stock": "read", "care_receipt_check": "admin", "care_forget": "admin", "care_forget_person": "admin", "care_mark_mistake": "write", "care_restore_entry": "write", "care_receipts": "read",
     "care_export_fhir": "read",
     "care_followup_suggest": "read", "care_followup_add": "write", "care_followups": "read", "care_followup_done": "write",
+    # shared costs (the circle's ledger): a cost or settle-up payment is pending until a second carer approves it
+    "care_ledger": "read", "care_cost_add": "write", "care_cost_approve": "write", "care_cost_reject": "write", "care_payment_add": "write", "care_payment_approve": "write",
     "care_chat_ask": "write", "care_chat_history": "read", "care_chat_clear": "write",
     # memory
     "record_decision": "write", "explain": "read", "stats": "read", "graph_view": "read",

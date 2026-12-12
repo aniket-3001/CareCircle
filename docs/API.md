@@ -130,6 +130,12 @@ Content-Type: application/json
 | `care_followup_add` | write | `person`*, `items`* | Write the follow-ups a person approved (each one: key, text, kind, basis = entry ids). A key already on the list is not added twice. |
 | `care_followups` | read | `person`* | The list, open first. `stale` means an entry it was written from has since been replaced or stopped: look again before doing it. |
 | `care_followup_done` | write | `followup_id`*, `dismiss` | Mark a follow-up done (or dismissed). Who and when are kept. |
+| `care_ledger` | read | none | The whole shared-costs picture at once: the carers, each one's balance, the fewest transfers that square |
+| `care_cost_add` | write | `desc`*, `amount`*, `paid_by`*, `shares` | Propose a shared cost: what it was for, how many paise, who paid, and how it splits (equally by default, or |
+| `care_cost_approve` | write | `cost_id`* | Approve a pending cost so it counts. The approver is whoever is signed in, and they cannot be the person who |
+| `care_cost_reject` | write | `cost_id`* | Drop a pending cost (a wrong amount, a duplicate, or the payer withdrawing it). It stays on record as |
+| `care_payment_add` | write | `frm`*, `to`*, `amount`* | Record that one carer handed another money to settle up. Pending until the carer who was paid confirms it. |
+| `care_payment_approve` | write | `payment_id`* | Confirm a settle-up payment. The carer who was paid confirms it — not the one who paid — so money only |
 | `care_chat_ask` | write | `person`*, `question`*, `now`, `daily_limit`, `lang` | Ask the helper assistant about this circle. Both sides of the exchange are stored for the asking carer, so the chat is there on any device. |
 | `care_chat_history` | read | `limit` | This carer's conversation with the helper assistant, oldest first. |
 | `care_chat_clear` | write | none | Delete this carer's conversation with the helper assistant. |

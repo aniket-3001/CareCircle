@@ -55,7 +55,7 @@ async def test_migration_5_gives_every_old_entry_a_product_and_moves_the_schedul
         except Exception as e:
             assert "already" in str(e).lower()
     out = await schema.migrate(g, mk)
-    assert out["from"] == 4 and out["applied"] == [5, 6]
+    assert out["from"] == 4 and out["applied"] == [v for v, *_ in schema.MIGRATIONS if v > 4]
     rows = (await g.query("MATCH (x:Dose)-[:VIA]->(pr:Product) RETURN x.id, pr.key, pr.kind, pr.combo, pr.slots, pr.sched_first, pr.strength ORDER BY x.id")).result_set
     by = {r[0]: r for r in rows}
     assert len(rows) == 3 and (await g.query("MATCH (x:Dose) WHERE NOT (x)-[:VIA]->(:Product) RETURN count(x)")).result_set == [[0]]       # every entry has one product
